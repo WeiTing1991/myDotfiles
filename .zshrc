@@ -209,3 +209,4 @@ export PATH="/Applications/CLion.app/Contents/MacOS:$PATH"
 # vcpkg
 export VCPKG_ROOT="$HOME/vcpkg/"
 export PATH=$VCPKG_ROOT:$PATH
+export OLLAMA_API_BASE=http://127.0.0.1:11434
