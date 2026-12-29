@@ -565,4 +565,5 @@
   "git.blame.editorDecoration.enabled": true,
   "workbench.colorTheme": "Dark Modern",
   "workbench.panel.showLabels": false,
+  "claudeCode.hideOnboarding": true,
 }
