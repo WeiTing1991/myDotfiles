@@ -155,6 +155,22 @@ config still works; only these two keys go away.
 
 ---
 
+## Claude Code sessions
+
+See [`claude.lua`](claude.lua).
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+X` `a` | Picker of every pane running Claude, across all windows, tabs, splits and workspaces; waiting ones first |
+| `Ctrl+X` `Shift+A` | Jump straight to the first session waiting on you |
+
+State comes from Claude Code hooks in `~/.claude/settings.json` calling
+[`claude-state.sh`](claude-state.sh): `!` waiting (permission prompt), `*` working,
+`-` idle. The tab title and status bar show the same markers. Sessions without hooks are
+still found by their `claude` foreground process and listed as `running` (not inside tmux).
+
+---
+
 ## Status bar
 
 The right side of the tab bar shows, when applicable:
@@ -162,6 +178,7 @@ The right side of the tab bar shows, when applicable:
 | Segment | Meaning |
 | --- | --- |
 | `LEADER` / `RESIZE` / `COPY` / `SEARCH` | Highlighted block when the leader or a key table is armed |
+| `!1 *2 -1` | Claude sessions waiting / working / idle, across all windows |
 | workspace name | Current workspace |
 |  branch | Branch of the active pane's repo, or short SHA when detached |
 | directory | Basename of the active pane's working directory |

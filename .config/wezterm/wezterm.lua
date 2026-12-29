@@ -3,6 +3,7 @@ local act = wezterm.action
 
 local platform = require("platform")
 local workspaces = require("workspaces")
+local claude = require("claude")
 local tabbar = require("tabbar")
 require("statusbar")
 
@@ -224,6 +225,11 @@ config.keys ={
 
 -- Workspace pickers (Ctrl+X w / Ctrl+X W)
 for _, key in ipairs(workspaces.keys) do
+  table.insert(config.keys, key)
+end
+
+-- Claude session picker / jump to waiting (Ctrl+X a / Ctrl+X A)
+for _, key in ipairs(claude.keys) do
   table.insert(config.keys, key)
 end
 

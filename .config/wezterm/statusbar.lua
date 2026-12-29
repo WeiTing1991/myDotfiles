@@ -1,5 +1,6 @@
 local wezterm = require("wezterm")
 local git = require("git")
+local claude = require("claude")
 
 -- Right status: active mode, workspace, git branch, cwd.
 -- Uses "update-status"; "update-right-status" is deprecated since
@@ -62,6 +63,27 @@ wezterm.on("update-status", function(window, pane)
     table.insert(cells, { Attribute = { Intensity = "Bold" } })
     table.insert(cells, { Text = " " .. mode .. " " })
     table.insert(cells, "ResetAttributes")
+  end
+
+  -- Claude Code sessions across every window, e.g. "!1 *2 -1". Hook state
+  -- only: the foreground-process fallback in claude.lua is too costly to run
+  -- on every status tick.
+  local counts = {}
+  for _, mux_window in ipairs(wezterm.mux.all_windows()) do
+    for _, tab in ipairs(mux_window:tabs()) do
+      for _, p in ipairs(tab:panes()) do
+        local state = p:get_user_vars().claude_state
+        if state and claude.STATES[state] then
+          counts[state] = (counts[state] or 0) + 1
+        end
+      end
+    end
+  end
+  for _, state in ipairs(claude.STATE_ORDER) do
+    if counts[state] then
+      local spec = claude.STATES[state]
+      push(cells, ansi[spec.ansi] or fg, spec.glyph .. counts[state])
+    end
   end
 
   local workspace = window:active_workspace()

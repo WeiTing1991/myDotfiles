@@ -1,6 +1,19 @@
 local wezterm = require("wezterm")
+local claude_sessions = require("claude")
 
 local M = {}
+
+-- Most urgent Claude state among a tab's panes, so a Claude split that isn't
+-- the active pane still marks the tab.
+local function claude_state(panes)
+  for _, state in ipairs(claude_sessions.STATE_ORDER) do
+    for _, pane in ipairs(panes) do
+      if pane.user_vars.claude_state == state then
+        return claude_sessions.STATES[state]
+      end
+    end
+  end
+end
 
 local function basename(path)
   return path:match("([^/\\]+)[/\\]?$") or path
@@ -71,12 +84,26 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
     end
   end
 
-  local room = max_width - #prefix - #suffix - 2
+  local claude = claude_state(tab.panes)
+  local badge = claude and (claude.glyph .. " ") or ""
+
+  local room = max_width - #prefix - #badge - #suffix - 2
   if room > 0 then
     title = wezterm.truncate_right(title, room)
   end
 
-  return prefix .. title .. suffix
+  if not claude then
+    return prefix .. title .. suffix
+  end
+
+  local ansi = config.resolved_palette and config.resolved_palette.ansi or {}
+  return {
+    { Text = prefix },
+    { Foreground = { Color = ansi[claude.ansi] or "red" } },
+    { Text = badge },
+    "ResetAttributes",
+    { Text = title .. suffix },
+  }
 end)
 
 return M
